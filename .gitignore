@@ -3,6 +3,7 @@ node_modules/
 .env.*
 !.env.example
 dist/
+build/
 .expo/
 *.db
 *.db-journal
@@ -11,3 +12,5 @@ dist/
 .DS_Store
 *.log
 /tmp/
+*.tsbuildinfo
+.expo-shared/
