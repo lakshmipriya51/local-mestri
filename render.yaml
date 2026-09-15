@@ -1,0 +1,37 @@
+services:
+  # Backend API service
+  - type: web
+    name: local-mestri-backend
+    env: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: PORT
+        value: 4000
+      - key: GROQ_API_KEY
+        sync: false
+    disk:
+      name: sqlite-data
+      mountPath: /data
+      sizeGB: 1
+
+  # Web Frontend static site
+  - type: web
+    name: local-mestri-web
+    env: static
+    plan: free
+    rootDir: web
+    buildCommand: npm install && npm run build
+    staticPublishPath: ./dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          type: web
+          name: local-mestri-backend
+          property: host

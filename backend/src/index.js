@@ -147,6 +147,22 @@ app.get('/api/chat/history', (req, res) => {
   res.json(history);
 });
 
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const webDistPath = path.resolve(__dirname, '../../web/dist');
+
+if (fs.existsSync(webDistPath)) {
+  app.use(express.static(webDistPath));
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api')) return next();
+    res.sendFile(path.join(webDistPath, 'index.html'));
+  });
+}
+
 app.listen(PORT, () => {
   console.log(`Dukaan AI backend running on http://localhost:${PORT}`);
   const hasKey = process.env.GROQ_API_KEY && process.env.GROQ_API_KEY !== 'your_key_here';
